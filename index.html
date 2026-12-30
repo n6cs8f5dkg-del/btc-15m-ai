@@ -1,0 +1,204 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BTC 15M AI Trader</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#090d14;color:#f4f6fa;font-family:Arial,sans-serif;padding:20px}
+header{display:flex;justify-content:space-between;align-items:center;margin:10px 0 25px}
+h1{font-size:21px;margin:0}
+small,.muted{color:#8994a6}
+.status{color:#39d98a;font-size:12px}
+.card{background:#141c29;border:1px solid #263246;border-radius:15px;padding:17px;margin-bottom:15px}
+.label{font-size:12px;color:#8994a6;margin-bottom:9px}
+.price{font-size:32px;font-weight:bold}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.value{font-size:21px;font-weight:bold;margin-top:7px}
+button{border:0;border-radius:10px;padding:14px;font-weight:bold;font-size:15px;cursor:pointer}
+.up{background:#087d55;color:white;width:100%}
+.down{background:#a83242;color:white;width:100%}
+.neutral{background:#263246;color:white;width:100%}
+.big{font-size:27px;font-weight:bold;margin:8px 0}
+.green{color:#39d98a}
+.red{color:#ff6678}
+hr{border:0;border-top:1px solid #293346;margin:15px 0}
+input{background:#0c1320;border:1px solid #344258;color:white;padding:12px;border-radius:9px;width:100%;margin:8px 0}
+footer{text-align:center;color:#8994a6;font-size:11px;padding:15px}
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>₿ BTC 15M AI</h1>
+    <div class="status">● PAPER TRADING MODE</div>
+  </div>
+  <div>⚡ AI TRADER</div>
+</header>
+
+<div class="card">
+  <div class="label">BITCOIN SPOT PRICE · COINBASE</div>
+  <div class="price" id="btc">$--</div>
+  <div class="muted" id="btcStatus">Connecting to public price feed...</div>
+</div>
+
+<div class="grid">
+  <div class="card">
+    <div class="label">PAPER BALANCE</div>
+    <div class="value" id="balance">$50.00</div>
+  </div>
+  <div class="card">
+    <div class="label">PAPER P&L</div>
+    <div class="value" id="pnl">$0.00</div>
+  </div>
+  <div class="card">
+    <div class="label">15-MINUTE WINDOW</div>
+    <div class="value" id="timer">--:--</div>
+  </div>
+  <div class="card">
+    <div class="label">TRADES</div>
+    <div class="value" id="trades">0</div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="label">AI MARKET ANALYSIS</div>
+  <div class="big" id="signal">WAITING</div>
+  <div class="muted" id="reason">
+    Waiting for verified market data. No prediction generated.
+  </div>
+  <hr>
+  <div class="row">
+    <span class="muted">Prediction confidence</span>
+    <strong id="confidence">--</strong>
+  </div>
+  <div class="row" style="margin-top:12px">
+    <span class="muted">Market connection</span>
+    <strong id="connection">Not connected</strong>
+  </div>
+</div>
+
+<div class="card">
+  <div class="label">PAPER TRADE SIMULATOR</div>
+  <div class="muted">Demo only. These buttons do not place Kalshi orders.</div>
+  <label class="label">Contract price in cents</label>
+  <input id="contractPrice" type="number" min="1" max="99" value="50">
+  <label class="label">Number of contracts</label>
+  <input id="quantity" type="number" min="1" max="10" value="1">
+  <div class="grid">
+    <button class="up" onclick="paperTrade('UP')">BUY UP</button>
+    <button class="down" onclick="paperTrade('DOWN')">BUY DOWN</button>
+  </div>
+  <div class="muted" id="tradeMessage" style="margin-top:12px">
+    No open paper positions.
+  </div>
+</div>
+
+<div class="card">
+  <div class="row">
+    <strong>TRADE HISTORY</strong>
+    <span class="muted">Paper only</span>
+  </div>
+  <div id="history" class="muted" style="margin-top:15px">
+    No trades yet.
+  </div>
+</div>
+
+<footer>
+  BTC 15M AI · VERSION 0.1<br>
+  Educational prototype · Not financial advice<br>
+  No live trading or AI prediction enabled.
+</footer>
+
+<script>
+let balance = 50;
+let totalCost = 0;
+let tradeCount = 0;
+let positions = [];
+let spotPrice = null;
+
+async function getBitcoinPrice(){
+  const status = document.getElementById("btcStatus");
+  try {
+    const response = await fetch(
+      "https://api.exchange.coinbase.com/products/BTC-USD/ticker"
+    );
+    if(!response.ok) throw new Error("Price unavailable");
+    const data = await response.json();
+    spotPrice = Number(data.price);
+    document.getElementById("btc").textContent =
+      "$" + spotPrice.toLocaleString("en-US",{
+        minimumFractionDigits:2,maximumFractionDigits:2
+      });
+    status.textContent = "Last updated: " + new Date().toLocaleTimeString();
+  } catch(e){
+    status.textContent = "Live feed unavailable. Retry shortly.";
+  }
+}
+
+function updateTimer(){
+  const now = new Date();
+  const seconds = now.getUTCMinutes()%15*60+
+                  now.getUTCSeconds();
+  const remaining = 900-seconds;
+  const mins = Math.floor(remaining/60);
+  const secs = remaining%60;
+  document.getElementById("timer").textContent =
+    String(mins).padStart(2,"0")+":"+
+    String(secs).padStart(2,"0");
+}
+
+function paperTrade(side){
+  const cents = Number(document.getElementById("contractPrice").value);
+  const qty = Number(document.getElementById("quantity").value);
+
+  if(!Number.isInteger(cents)||cents<1||cents>99||
+     !Number.isInteger(qty)||qty<1||qty>10){
+    alert("Enter a valid price (1–99 cents) and quantity (1–10).");
+    return;
+  }
+
+  const cost = cents/100*qty;
+
+  if(cost>balance){
+    alert("Insufficient paper balance.");
+    return;
+  }
+
+  balance-=cost;
+  totalCost+=cost;
+  tradeCount++;
+
+  positions.push({
+    side:side,
+    price:cents,
+    quantity:qty,
+    cost:cost
+  });
+
+  document.getElementById("balance").textContent =
+    "$"+balance.toFixed(2);
+  document.getElementById("trades").textContent=tradeCount;
+  document.getElementById("pnl").textContent =
+    "-$"+totalCost.toFixed(2);
+  document.getElementById("pnl").className="value red";
+  document.getElementById("tradeMessage").textContent =
+    positions.length+" open simulated position(s).";
+
+  const entry=document.createElement("div");
+  entry.style.padding="9px 0";
+  entry.textContent=side+" · "+qty+" contract(s) · "+cents+"¢";
+  document.getElementById("history").prepend(entry);
+}
+
+getBitcoinPrice();
+updateTimer();
+setInterval(getBitcoinPrice,10000);
+setInterval(updateTimer,1000);
+</script>
+</body>
+</html>
