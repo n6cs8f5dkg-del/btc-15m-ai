@@ -30,6 +30,53 @@ input{background:#0c1320;border:1px solid #344258;color:white;padding:12px;borde
 footer{text-align:center;color:#8994a6;font-size:11px;padding:15px}
 </style>
 </head>
+
+<section id="kalshi-live" style="padding:16px;margin:16px;background:#172033;color:white;border-radius:12px;">
+  <h2>Kalshi Live Market Feed</h2>
+  <p id="kalshi-status">Connecting...</p>
+  <div id="kalshi-markets"></div>
+  <button id="kalshi-refresh" style="padding:10px 16px;margin-top:12px;">
+    Refresh Markets
+  </button>
+</section>
+
+<script type="module">
+  import { getOpenBitcoinMarkets } from "./kalshi.js";
+
+  const status = document.getElementById("kalshi-status");
+  const output = document.getElementById("kalshi-markets");
+
+  async function refreshMarkets() {
+    status.textContent = "Loading Kalshi markets...";
+    output.replaceChildren();
+
+    try {
+      const markets = await getOpenBitcoinMarkets();
+
+      if (!markets.length) {
+        status.textContent = "No open markets returned.";
+        return;
+      }
+
+      status.textContent = `Found ${markets.length} markets`;
+
+      markets.forEach(market => {
+        const item = document.createElement("p");
+        item.textContent =
+          `${market.ticker} — ${market.title} — YES bid: ${market.yesBid ?? "N/A"}`;
+        output.appendChild(item);
+      });
+    } catch (error) {
+      status.textContent = "Connection failed: " + error.message;
+    }
+  }
+
+  document.getElementById("kalshi-refresh")
+    .addEventListener("click", refreshMarkets);
+
+  refreshMarkets();
+</script>
+
 <body>
 
 <header>
