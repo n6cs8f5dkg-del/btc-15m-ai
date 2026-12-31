@@ -2,250 +2,519 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>BTC 15M AI Trader</title>
-<style>
-*{box-sizing:border-box}
-body{margin:0;background:#090d14;color:#f4f6fa;font-family:Arial,sans-serif;padding:20px}
-header{display:flex;justify-content:space-between;align-items:center;margin:10px 0 25px}
-h1{font-size:21px;margin:0}
-small,.muted{color:#8994a6}
-.status{color:#39d98a;font-size:12px}
-.card{background:#141c29;border:1px solid #263246;border-radius:15px;padding:17px;margin-bottom:15px}
-.label{font-size:12px;color:#8994a6;margin-bottom:9px}
-.price{font-size:32px;font-weight:bold}
-.row{display:flex;justify-content:space-between;align-items:center;gap:12px}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.value{font-size:21px;font-weight:bold;margin-top:7px}
-button{border:0;border-radius:10px;padding:14px;font-weight:bold;font-size:15px;cursor:pointer}
-.up{background:#087d55;color:white;width:100%}
-.down{background:#a83242;color:white;width:100%}
-.neutral{background:#263246;color:white;width:100%}
-.big{font-size:27px;font-weight:bold;margin:8px 0}
-.green{color:#39d98a}
-.red{color:#ff6678}
-hr{border:0;border-top:1px solid #293346;margin:15px 0}
-input{background:#0c1320;border:1px solid #344258;color:white;padding:12px;border-radius:9px;width:100%;margin:8px 0}
-footer{text-align:center;color:#8994a6;font-size:11px;padding:15px}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#090d16">
+  <title>BTC 15M Trading AI</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg:#090d16;
+      --panel:#121a29;
+      --border:#263247;
+      --muted:#91a0b8;
+      --green:#35d69a;
+      --red:#ff647c;
+      --blue:#69a7ff;
+    }
+    * { box-sizing:border-box; }
+    body {
+      margin:0;
+      padding:20px;
+      background:var(--bg);
+      color:#f4f7ff;
+      font-family:Arial,sans-serif;
+    }
+    main { max-width:850px; margin:auto; }
+    header {
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:12px;
+      margin-bottom:22px;
+    }
+    h1 { font-size:22px; margin:0; }
+    h2 { font-size:16px; margin:0 0 14px; }
+    p { color:var(--muted); line-height:1.5; }
+    .tag {
+      border:1px solid var(--border);
+      padding:7px 10px;
+      border-radius:20px;
+      color:var(--green);
+      font-size:12px;
+    }
+    .grid {
+      display:grid;
+      grid-template-columns:repeat(2,minmax(0,1fr));
+      gap:12px;
+    }
+    .panel {
+      background:var(--panel);
+      border:1px solid var(--border);
+      border-radius:14px;
+      padding:17px;
+      margin-bottom:14px;
+      min-width:0;
+    }
+    .label {
+      color:var(--muted);
+      font-size:12px;
+      margin-bottom:8px;
+    }
+    .value { font-size:25px; font-weight:700; }
+    .small { font-size:12px; color:var(--muted); }
+    .green { color:var(--green); }
+    .red { color:var(--red); }
+    .blue { color:var(--blue); }
+    button {
+      border:0;
+      border-radius:10px;
+      padding:13px;
+      font-weight:700;
+      font-size:14px;
+      cursor:pointer;
+      color:white;
+    }
+    button:disabled { opacity:.45; cursor:not-allowed; }
+    .up { background:#087d5b; }
+    .down { background:#a82d48; }
+    .neutral { background:#293750; }
+    .actions {
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:10px;
+      margin-top:14px;
+    }
+    .wide { width:100%; margin-top:10px; }
+    .status {
+      padding:11px;
+      background:#0c1320;
+      border-radius:9px;
+      font-size:13px;
+      color:var(--muted);
+      overflow-wrap:anywhere;
+    }
+    .market {
+      padding:12px 0;
+      border-bottom:1px solid var(--border);
+    }
+    .market:last-child { border-bottom:0; }
+    .market-title { font-size:14px; font-weight:700; }
+    .market-meta { color:var(--muted); font-size:12px; margin-top:5px; }
+    input {
+      width:100%;
+      padding:12px;
+      background:#0b1220;
+      color:white;
+      border:1px solid var(--border);
+      border-radius:9px;
+      margin:8px 0;
+    }
+    table { width:100%; border-collapse:collapse; font-size:12px; }
+    th,td {
+      text-align:left;
+      padding:10px 5px;
+      border-bottom:1px solid var(--border);
+    }
+    th { color:var(--muted); }
+    .notice {
+      border-left:3px solid var(--blue);
+      padding:10px 12px;
+      background:#101c30;
+      font-size:12px;
+      line-height:1.5;
+      color:#c7d5eb;
+    }
+    @media(max-width:520px) {
+      body { padding:14px; }
+      .value { font-size:21px; }
+      h1 { font-size:19px; }
+    }
+  </style>
 </head>
+<body>
+<main>
+  <header>
+    <div>
+      <h1>₿ BTC 15M Trading AI</h1>
+      <div class="small">Kalshi market research dashboard</div>
+    </div>
+    <div class="tag">PAPER MODE</div>
+  </header>
 
-<section id="kalshi-live" style="padding:16px;margin:16px;background:#172033;color:white;border-radius:12px;">
-  <h2>Kalshi Live Market Feed</h2>
-  <p id="kalshi-status">Connecting...</p>
-  <div id="kalshi-markets"></div>
-  <button id="kalshi-refresh" style="padding:10px 16px;margin-top:12px;">
-    Refresh Markets
-  </button>
-</section>
+  <section class="grid">
+    <div class="panel">
+      <div class="label">Bitcoin spot price</div>
+      <div class="value" id="btcPrice">Loading...</div>
+      <div class="small" id="btcChange">Coinbase BTC-USD</div>
+    </div>
+    <div class="panel">
+      <div class="label">15-minute countdown</div>
+      <div class="value" id="countdown">--:--</div>
+      <div class="small">UTC clock interval</div>
+    </div>
+    <div class="panel">
+      <div class="label">Paper account balance</div>
+      <div class="value" id="balance">$50.00</div>
+      <div class="small">Simulated funds only</div>
+    </div>
+    <div class="panel">
+      <div class="label">Paper net profit / loss</div>
+      <div class="value" id="pnl">$0.00</div>
+      <div class="small" id="tradeCount">0 completed trades</div>
+    </div>
+  </section>
 
-<script type="module">
-  import { getOpenBitcoinMarkets } from "./kalshi.js";
+  <section class="panel">
+    <h2>Trading risk controls</h2>
+    <div class="grid">
+      <div>
+        <div class="label">Maximum total cost per trade</div>
+        <div class="value green">$20.00</div>
+        <div class="small">Hard paper-trading cap</div>
+      </div>
+      <div>
+        <div class="label">Maximum daily paper loss</div>
+        <input id="dailyLimit" type="number" min="1" max="50"
+          value="5" step="1">
+        <div class="small">Stops new paper entries at this loss</div>
+      </div>
+    </div>
+    <div class="notice">
+      The $20 cap is the maximum combined simulated contract cost and
+      estimated fees. Live order enforcement will be implemented in
+      the secure backend, not in this public webpage.
+    </div>
+  </section>
 
-  const status = document.getElementById("kalshi-status");
-  const output = document.getElementById("kalshi-markets");
+  <section class="panel">
+    <h2>Kalshi Bitcoin 15-minute markets</h2>
+    <div class="status" id="marketStatus">Connecting to public Kalshi market data...</div>
+    <div id="markets"></div>
+    <button class="neutral wide" id="refreshMarkets">Refresh markets</button>
+    <div class="small" style="margin-top:9px">
+      Public market data only. No account access or orders.
+    </div>
+  </section>
 
-  async function refreshMarkets() {
-    status.textContent = "Loading Kalshi markets...";
-    output.replaceChildren();
+  <section class="panel">
+    <h2>AI strategy analysis</h2>
+    <div class="status" id="signal">WAITING — strategy engine not connected.</div>
+    <p class="small">
+      No prediction is currently validated. The next stage will add
+      measurable indicators, historical testing, market-price analysis,
+      and a rule that allows the system to skip weak trades.
+    </p>
+  </section>
 
+  <section class="panel">
+    <h2>Paper trade simulator</h2>
+    <div class="label">Amount to spend (including estimated fees)</div>
+    <input id="tradeAmount" type="number" value="5"
+      min="0.01" max="20" step="0.01">
+    <div class="label">Estimated contract entry price (dollars)</div>
+    <input id="contractPrice" type="number" value="0.50"
+      min="0.01" max="0.99" step="0.01">
+    <div class="small">
+      Enter a hypothetical settlement outcome below to test the ledger.
+      These controls do not send orders to Kalshi.
+    </div>
+    <div class="actions">
+      <button class="up" id="paperUp">Paper UP — win</button>
+      <button class="down" id="paperDown">Paper DOWN — win</button>
+    </div>
+    <button class="neutral wide" id="paperLoss">Record a losing trade</button>
+    <button class="neutral wide" id="resetPaper">Reset paper account</button>
+    <div class="status" id="tradeStatus" style="margin-top:12px">
+      Paper simulator ready.
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>Trade history</h2>
+    <div style="overflow-x:auto">
+      <table>
+        <thead>
+          <tr>
+            <th>Time</th>
+            <th>Side</th>
+            <th>Cost</th>
+            <th>Result</th>
+            <th>P/L</th>
+          </tr>
+        </thead>
+        <tbody id="history">
+          <tr><td colspan="5" class="small">No trades yet.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>System status</h2>
+    <div class="status" id="systemStatus">
+      Dashboard initialized. Live trading is disabled.
+    </div>
+    <p class="small">
+      Future components: strategy engine, backtester, risk manager,
+      authenticated Kalshi execution, and persistent trade database.
+    </p>
+  </section>
+</main>
+
+<script>
+(() => {
+  "use strict";
+
+  const $ = id => document.getElementById(id);
+  const MAX_TRADE_COST = 20;
+  const START_BALANCE = 50;
+  const READ_API =
+    "https://external-api-read.kalshi.com/trade-api/v2";
+
+  let balance = START_BALANCE;
+  let totalPnL = 0;
+  let trades = [];
+  let btcSocket = null;
+
+  function money(n) {
+    return "$" + Number(n).toFixed(2);
+  }
+
+  function updateClock() {
+    const now = Date.now();
+    const remaining = 900000 - (now % 900000);
+    const mins = Math.floor(remaining / 60000);
+    const secs = Math.floor((remaining % 60000) / 1000);
+    $("countdown").textContent =
+      String(mins).padStart(2,"0") + ":" +
+      String(secs).padStart(2,"0");
+  }
+
+  function connectBTC() {
     try {
-      const markets = await getOpenBitcoinMarkets();
+      btcSocket = new WebSocket(
+        "wss://ws-feed.exchange.coinbase.com"
+      );
 
-      if (!markets.length) {
-        status.textContent = "No open markets returned.";
-        return;
-      }
+      btcSocket.onopen = () => {
+        btcSocket.send(JSON.stringify({
+          type:"subscribe",
+          product_ids:["BTC-USD"],
+          channels:["ticker"]
+        }));
+      };
 
-      status.textContent = `Found ${markets.length} markets`;
+      btcSocket.onmessage = event => {
+        const data = JSON.parse(event.data);
+        if (data.type === "ticker" && data.price) {
+          $("btcPrice").textContent =
+            money(Number(data.price));
+        }
+      };
 
-      markets.forEach(market => {
-        const item = document.createElement("p");
-        item.textContent =
-          `${market.ticker} — ${market.title} — YES bid: ${market.yesBid ?? "N/A"}`;
-        output.appendChild(item);
-      });
+      btcSocket.onerror = () => {
+        $("btcChange").textContent =
+          "Price feed connection error";
+      };
+
+      btcSocket.onclose = () => {
+        $("btcChange").textContent =
+          "Reconnecting to Coinbase...";
+        setTimeout(connectBTC,5000);
+      };
     } catch (error) {
-      status.textContent = "Connection failed: " + error.message;
+      $("btcChange").textContent = "Feed unavailable";
     }
   }
 
-  document.getElementById("kalshi-refresh")
-    .addEventListener("click", refreshMarkets);
+  async function loadMarkets() {
+    $("marketStatus").textContent =
+      "Checking public Kalshi markets...";
 
-  refreshMarkets();
-</script>
+    try {
+      const url = new URL(READ_API + "/markets");
+      url.searchParams.set("series_ticker","KXBTC15M");
+      url.searchParams.set("status","open");
+      url.searchParams.set("limit","20");
 
-<body>
+      const response = await fetch(url.toString());
+      if (!response.ok) {
+        throw new Error("Kalshi HTTP " + response.status);
+      }
 
-<header>
-  <div>
-    <h1>₿ BTC 15M AI</h1>
-    <div class="status">● PAPER TRADING MODE</div>
-  </div>
-  <div>⚡ AI TRADER</div>
-</header>
+      const data = await response.json();
+      const markets = data.markets || [];
 
-<div class="card">
-  <div class="label">BITCOIN SPOT PRICE · COINBASE</div>
-  <div class="price" id="btc">$--</div>
-  <div class="muted" id="btcStatus">Connecting to public price feed...</div>
-</div>
+      $("markets").innerHTML = "";
 
-<div class="grid">
-  <div class="card">
-    <div class="label">PAPER BALANCE</div>
-    <div class="value" id="balance">$50.00</div>
-  </div>
-  <div class="card">
-    <div class="label">PAPER P&L</div>
-    <div class="value" id="pnl">$0.00</div>
-  </div>
-  <div class="card">
-    <div class="label">15-MINUTE WINDOW</div>
-    <div class="value" id="timer">--:--</div>
-  </div>
-  <div class="card">
-    <div class="label">TRADES</div>
-    <div class="value" id="trades">0</div>
-  </div>
-</div>
+      if (!markets.length) {
+        $("marketStatus").textContent =
+          "No open markets returned for this series. " +
+          "The series ticker may need verification.";
+        return;
+      }
 
-<div class="card">
-  <div class="label">AI MARKET ANALYSIS</div>
-  <div class="big" id="signal">WAITING</div>
-  <div class="muted" id="reason">
-    Waiting for verified market data. No prediction generated.
-  </div>
-  <hr>
-  <div class="row">
-    <span class="muted">Prediction confidence</span>
-    <strong id="confidence">--</strong>
-  </div>
-  <div class="row" style="margin-top:12px">
-    <span class="muted">Market connection</span>
-    <strong id="connection">Not connected</strong>
-  </div>
-</div>
+      $("marketStatus").textContent =
+        markets.length + " market(s) returned by Kalshi.";
 
-<div class="card">
-  <div class="label">PAPER TRADE SIMULATOR</div>
-  <div class="muted">Demo only. These buttons do not place Kalshi orders.</div>
-  <label class="label">Contract price in cents</label>
-  <input id="contractPrice" type="number" min="1" max="99" value="50">
-  <label class="label">Number of contracts</label>
-  <input id="quantity" type="number" min="1" max="10" value="1">
-  <div class="grid">
-    <button class="up" onclick="paperTrade('UP')">BUY UP</button>
-    <button class="down" onclick="paperTrade('DOWN')">BUY DOWN</button>
-  </div>
-  <div class="muted" id="tradeMessage" style="margin-top:12px">
-    No open paper positions.
-  </div>
-</div>
+      markets.forEach(market => {
+        const item = document.createElement("div");
+        item.className = "market";
 
-<div class="card">
-  <div class="row">
-    <strong>TRADE HISTORY</strong>
-    <span class="muted">Paper only</span>
-  </div>
-  <div id="history" class="muted" style="margin-top:15px">
-    No trades yet.
-  </div>
-</div>
+        const title = document.createElement("div");
+        title.className = "market-title";
+        title.textContent = market.title || market.ticker;
 
-<footer>
-  BTC 15M AI · VERSION 0.1<br>
-  Educational prototype · Not financial advice<br>
-  No live trading or AI prediction enabled.
-</footer>
+        const meta = document.createElement("div");
+        meta.className = "market-meta";
+        meta.textContent =
+          "Ticker: " + (market.ticker || "Unknown") +
+          " · Status: " + (market.status || "Unknown") +
+          " · Closes: " +
+          (market.close_time || "Not provided");
 
-<script>
-let balance = 50;
-let totalCost = 0;
-let tradeCount = 0;
-let positions = [];
-let spotPrice = null;
-
-async function getBitcoinPrice(){
-  const status = document.getElementById("btcStatus");
-  try {
-    const response = await fetch(
-      "https://api.exchange.coinbase.com/products/BTC-USD/ticker"
-    );
-    if(!response.ok) throw new Error("Price unavailable");
-    const data = await response.json();
-    spotPrice = Number(data.price);
-    document.getElementById("btc").textContent =
-      "$" + spotPrice.toLocaleString("en-US",{
-        minimumFractionDigits:2,maximumFractionDigits:2
+        item.append(title,meta);
+        $("markets").appendChild(item);
       });
-    status.textContent = "Last updated: " + new Date().toLocaleTimeString();
-  } catch(e){
-    status.textContent = "Live feed unavailable. Retry shortly.";
-  }
-}
-
-function updateTimer(){
-  const now = new Date();
-  const seconds = now.getUTCMinutes()%15*60+
-                  now.getUTCSeconds();
-  const remaining = 900-seconds;
-  const mins = Math.floor(remaining/60);
-  const secs = remaining%60;
-  document.getElementById("timer").textContent =
-    String(mins).padStart(2,"0")+":"+
-    String(secs).padStart(2,"0");
-}
-
-function paperTrade(side){
-  const cents = Number(document.getElementById("contractPrice").value);
-  const qty = Number(document.getElementById("quantity").value);
-
-  if(!Number.isInteger(cents)||cents<1||cents>99||
-     !Number.isInteger(qty)||qty<1||qty>10){
-    alert("Enter a valid price (1–99 cents) and quantity (1–10).");
-    return;
+    } catch (error) {
+      $("marketStatus").textContent =
+        "Market feed unavailable: " + error.message +
+        ". The dashboard remains in paper-only mode.";
+    }
   }
 
-  const cost = cents/100*qty;
+  function render() {
+    $("balance").textContent = money(balance);
+    $("pnl").textContent = money(totalPnL);
+    $("pnl").className =
+      "value " + (totalPnL >= 0 ? "green" : "red");
+    $("tradeCount").textContent =
+      trades.length + " completed trades";
 
-  if(cost>balance){
-    alert("Insufficient paper balance.");
-    return;
+    const history = $("history");
+    history.innerHTML = "";
+
+    if (!trades.length) {
+      history.innerHTML =
+        '<tr><td colspan="5">No trades yet.</td></tr>';
+      return;
+    }
+
+    trades.slice().reverse().forEach(trade => {
+      const tr = document.createElement("tr");
+      [
+        trade.time,
+        trade.side,
+        money(trade.cost),
+        trade.result,
+        money(trade.pnl)
+      ].forEach(value => {
+        const td = document.createElement("td");
+        td.textContent = value;
+        tr.appendChild(td);
+      });
+      history.appendChild(tr);
+    });
   }
 
-  balance-=cost;
-  totalCost+=cost;
-  tradeCount++;
+  function dailyLoss() {
+    const today = new Date().toISOString().slice(0,10);
+    return trades
+      .filter(t => t.date === today && t.pnl < 0)
+      .reduce((sum,t) => sum + Math.abs(t.pnl),0);
+  }
 
-  positions.push({
-    side:side,
-    price:cents,
-    quantity:qty,
-    cost:cost
+  function paperTrade(side,won) {
+    const cost = Number($("tradeAmount").value);
+    const price = Number($("contractPrice").value);
+    const dailyCap = Number($("dailyLimit").value);
+
+    if (!Number.isFinite(cost) || cost <= 0 ||
+        cost > MAX_TRADE_COST) {
+      $("tradeStatus").textContent =
+        "Rejected: trade cost must be greater than $0 " +
+        "and no more than $20.";
+      return;
+    }
+
+    if (!Number.isFinite(price) || price <= 0 || price >= 1) {
+      $("tradeStatus").textContent =
+        "Enter a contract price between $0.01 and $0.99.";
+      return;
+    }
+
+    if (!Number.isFinite(dailyCap) || dailyCap <= 0) {
+      $("tradeStatus").textContent =
+        "Enter a valid daily loss limit.";
+      return;
+    }
+
+    if (dailyLoss() >= dailyCap) {
+      $("tradeStatus").textContent =
+        "Daily loss limit reached. New paper trades blocked.";
+      return;
+    }
+
+    if (cost > balance) {
+      $("tradeStatus").textContent =
+        "Rejected: insufficient paper balance.";
+      return;
+    }
+
+    // This simplified simulator assumes the full cost is at risk.
+    // Actual Kalshi fees and contract fills need backend validation.
+    const contracts = cost / price;
+    const payout = won ? contracts : 0;
+    const pnl = payout - cost;
+
+    balance += pnl;
+    totalPnL += pnl;
+
+    trades.push({
+      date:new Date().toISOString().slice(0,10),
+      time:new Date().toLocaleTimeString(),
+      side,
+      cost,
+      result:won ? "WIN" : "LOSS",
+      pnl
+    });
+
+    $("tradeStatus").textContent =
+      side + " paper trade recorded: " +
+      (won ? "WIN" : "LOSS") + ". Net P/L: " + money(pnl);
+
+    render();
+  }
+
+  $("paperUp").addEventListener("click",
+    () => paperTrade("UP",true));
+  $("paperDown").addEventListener("click",
+    () => paperTrade("DOWN",true));
+  $("paperLoss").addEventListener("click",
+    () => paperTrade("TEST",false));
+
+  $("refreshMarkets").addEventListener("click",loadMarkets);
+
+  $("resetPaper").addEventListener("click",() => {
+    balance = START_BALANCE;
+    totalPnL = 0;
+    trades = [];
+    $("tradeStatus").textContent =
+      "Paper account reset to $50.";
+    render();
   });
 
-  document.getElementById("balance").textContent =
-    "$"+balance.toFixed(2);
-  document.getElementById("trades").textContent=tradeCount;
-  document.getElementById("pnl").textContent =
-    "-$"+totalCost.toFixed(2);
-  document.getElementById("pnl").className="value red";
-  document.getElementById("tradeMessage").textContent =
-    positions.length+" open simulated position(s).";
+  updateClock();
+  setInterval(updateClock,1000);
+  connectBTC();
+  loadMarkets();
+  render();
 
-  const entry=document.createElement("div");
-  entry.style.padding="9px 0";
-  entry.textContent=side+" · "+qty+" contract(s) · "+cents+"¢";
-  document.getElementById("history").prepend(entry);
-}
-
-getBitcoinPrice();
-updateTimer();
-setInterval(getBitcoinPrice,10000);
-setInterval(updateTimer,1000);
+  $("systemStatus").textContent =
+    "Dashboard running. Market data is read-only. " +
+    "Automated decisions and live execution are not connected.";
+})();
 </script>
 </body>
 </html>
