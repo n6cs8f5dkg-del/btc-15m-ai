@@ -1,10 +1,13 @@
 
-const KALSHI_API =
+const KALSHI_READ_API =
   "https://external-api-read.kalshi.com/trade-api/v2";
 
-export async function getOpenBitcoinMarkets() {
-  const url =
-    `${KALSHI_API}/markets?series_ticker=KXBTC15M&status=open&limit=20`;
+export async function getBitcoinMarkets() {
+  const url = new URL(`${KALSHI_READ_API}/markets`);
+
+  url.searchParams.set("series_ticker", "KXBTC15M");
+  url.searchParams.set("status", "open");
+  url.searchParams.set("limit", "100");
 
   const response = await fetch(url);
 
@@ -12,16 +15,17 @@ export async function getOpenBitcoinMarkets() {
     throw new Error(`Kalshi API error: ${response.status}`);
   }
 
-  const data = await response.json();
+  const result = await response.json();
 
-  return (data.markets || []).map((market) => ({
+  return (result.markets || []).map(market => ({
     ticker: market.ticker,
     title: market.title,
     status: market.status,
     closeTime: market.close_time,
-    yesBid: market.yes_bid_dollars,
-    yesAsk: market.yes_ask_dollars,
-    noBid: market.no_bid_dollars,
-    noAsk: market.no_ask_dollars
+    yesBid: market.yes_bid_dollars ?? null,
+    yesAsk: market.yes_ask_dollars ?? null,
+    noBid: market.no_bid_dollars ?? null,
+    noAsk: market.no_ask_dollars ?? null,
+    volume: market.volume ?? null
   }));
 }
